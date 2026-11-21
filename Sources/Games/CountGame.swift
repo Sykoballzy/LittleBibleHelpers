@@ -50,6 +50,7 @@ struct CountGame: View {
                 let w = geo.size.width
                 let h = geo.size.height
                 let size = itemSize(count: countables.count, in: geo.size)
+                let nextID = nextCountableID
 
                 ZStack {
                     // Central figure (Daniel in the pit, David with the flock).
@@ -97,6 +98,7 @@ struct CountGame: View {
                             ZStack(alignment: .topTrailing) {
                                 ArtView(key: countable.art)
                                     .frame(width: size, height: size)
+                                    .hint(.source, when: countable.id == nextID)
                                 if let order = gatherOrder[countable.id] {
                                     NumberBadge(number: order + 1)
                                         .offset(x: 4, y: -4)
@@ -128,6 +130,7 @@ struct CountGame: View {
                                     NumberChoice(value: value, isWrong: wrongPick == value) {
                                         pickNumber(value)
                                     }
+                                    .hint(.source, when: value == totalCount)
                                 }
                             }
                         }
@@ -141,6 +144,15 @@ struct CountGame: View {
     }
 
     // MARK: Setup
+
+    /// Helper hand taps the next uncounted item of the kind being counted.
+    private var nextCountableID: UUID? {
+        guard options.isEmpty else { return nil }
+        return countables.first { c in
+            !removedTypes.contains(c.art) && !tappedIDs.contains(c.id)
+                && (c.art == currentType || !isMultiType)
+        }?.id
+    }
 
     private func setUp() {
         guard countables.isEmpty else { return }
@@ -229,7 +241,7 @@ struct CountGame: View {
             }
             if !saidWrongType {
                 saidWrongType = true
-                audio.speak("That's a \(countable.art.displayName) — we're counting \(currentType.pluralName)!")
+                audio.say(["That's the", countable.art.displayName, "We're counting the", "\(currentType.pluralName)!"])
             }
             return
         }
@@ -250,7 +262,7 @@ struct CountGame: View {
                 audio.speak(name)
                 return
             }
-            audio.speak("\(name)! That makes \(countables.count)!")
+            audio.say(["\(name)!", "That makes", "\(countables.count)!"])
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.6, execute: onComplete)
             return
         }
@@ -265,7 +277,7 @@ struct CountGame: View {
 
         // Round complete.
         let roundTotal = tappedIDs.count
-        audio.speak("\(roundTotal) \(roundTotal == 1 ? currentType.displayName : currentType.pluralName)!")
+        audio.say(["\(roundTotal)", "\(roundTotal == 1 ? currentType.displayName : currentType.pluralName)!"])
 
         if isMultiType {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
@@ -276,7 +288,7 @@ struct CountGame: View {
                 saidWrongType = false
                 roundIndex += 1
                 if let next = self.currentType {
-                    audio.speak("Now count the \(next.pluralName)!")
+                    audio.say(["Now count the", "\(next.pluralName)!"])
                 } else {
                     audio.speak("You counted everything!")
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.4, execute: onComplete)
@@ -291,7 +303,7 @@ struct CountGame: View {
     private func pickNumber(_ value: Int) {
         if value == totalCount {
             Haptics.success()
-            audio.speak("Yes! You counted \(totalCount)!")
+            audio.say(["Yes! You counted", "\(totalCount)!"])
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4, execute: onComplete)
         } else {
             Haptics.gentleError()

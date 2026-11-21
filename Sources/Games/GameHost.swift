@@ -27,6 +27,20 @@ private struct GameScreen: View {
     @EnvironmentObject private var progress: ProgressStore
     @EnvironmentObject private var settings: SettingsStore
 
+    /// Bumps on every touch — restarts the helper hand's idle timer.
+    @State private var touchToken = 0
+    @State private var lastTouch: CGPoint?
+    @State private var bursts: [SparkleBurst.Event] = []
+
+    /// Has THIS child finished any game of this type before?
+    private var isFirstPlayOfTemplate: Bool {
+        let key = activity.spec.templateKey
+        let done = progress.data.completedActivityIDs
+        return !ContentLibrary.worlds
+            .flatMap(\.activities)
+            .contains { done.contains($0.id) && $0.spec.templateKey == key }
+    }
+
     var body: some View {
         ZStack {
             WorldBackground(worldID: world.id)
@@ -41,9 +55,35 @@ private struct GameScreen: View {
                 )
                 gameBody
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .coordinateSpace(name: "game")
+                    // Watches touches WITHOUT taking them from the game.
+                    .simultaneousGesture(
+                        DragGesture(minimumDistance: 0, coordinateSpace: .named("game"))
+                            .onChanged { value in
+                                lastTouch = value.location
+                                touchToken &+= 1
+                            }
+                    )
+                    .overlayPreferenceValue(HintAnchorKey.self) { anchors in
+                        GeometryReader { proxy in
+                            ZStack {
+                                SparkleBurst(events: bursts)
+                                HintLayer(source: anchors[.source].map { proxy[$0] },
+                                          destination: anchors[.destination].map { proxy[$0] },
+                                          style: activity.spec.hintStyle,
+                                          isFirstPlay: isFirstPlayOfTemplate,
+                                          activityToken: touchToken)
+                            }
+                        }
+                        .allowsHitTesting(false)
+                    }
             }
         }
         .onAppear { audio.speak(activity.introLine) }
+        // Every correct move gets a little burst of stars where the finger was.
+        .onReceive(NotificationCenter.default.publisher(for: Haptics.correctMove)) { _ in
+            celebrateMove()
+        }
     }
 
     @ViewBuilder
@@ -86,6 +126,15 @@ private struct GameScreen: View {
             CleanUpGame(surface: surface, tasks: tasks, onComplete: finish)
         case .coloring(let page, let seeds):
             ColoringPageGame(page: page, seeds: seeds, onComplete: finish)
+        }
+    }
+
+    private func celebrateMove() {
+        let point = lastTouch ?? .zero
+        let event = SparkleBurst.Event(point: point)
+        bursts.append(event)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            bursts.removeAll { $0.id == event.id }
         }
     }
 
@@ -132,5 +181,44 @@ struct GameTopBar: View {
         }
         .padding(.horizontal, 24)
         .padding(.top, 12)
+    }
+}
+
+// MARK: - Template identity (helper hand)
+
+extension GameSpec {
+    /// Which reusable template this activity uses. "Played one matching
+    /// game" counts for every matching game in every world.
+    var templateKey: String {
+        switch self {
+        case .matchPairs: return "matchPairs"
+        case .boardTheArk: return "boardTheArk"
+        case .count: return "count"
+        case .sequence: return "sequence"
+        case .sortClassify: return "sortClassify"
+        case .actionSequence: return "actionSequence"
+        case .findIt: return "findIt"
+        case .shadowMatch: return "shadowMatch"
+        case .deliver: return "deliver"
+        case .gather: return "gather"
+        case .giveNumber: return "giveNumber"
+        case .tapColor: return "tapColor"
+        case .pathway: return "pathway"
+        case .cleanUp: return "cleanUp"
+        case .coloring: return "coloring"
+        }
+    }
+
+    /// How the helper hand demonstrates a move in this template.
+    var hintStyle: HintStyle {
+        switch self {
+        case .matchPairs, .boardTheArk, .tapColor, .coloring:
+            return .tapThenTap
+        case .count, .sequence, .findIt, .pathway:
+            return .tap
+        case .sortClassify, .actionSequence, .shadowMatch, .deliver, .gather,
+             .giveNumber, .cleanUp:
+            return .drag
+        }
     }
 }

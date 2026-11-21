@@ -49,6 +49,19 @@ struct TapColorGame: View {
                         .allowsHitTesting(false)
                 }
 
+                // Invisible markers for the helper hand: the spot to tap for
+                // the next empty region (arcs: on the band, not the center).
+                if let next = nextRegionIndex {
+                    let region = regions[next]
+                    let colorChosen = selected == region.target
+                    Color.clear
+                        .frame(width: 40, height: 40)
+                        .hint(colorChosen ? .source : .destination)
+                        .position(x: frameOrigin.x + region.x * scale,
+                                  y: frameOrigin.y + hintY(for: region) * scale)
+                        .allowsHitTesting(false)
+                }
+
                 // One transparent tap layer over the picture with precise
                 // math-based hit testing (robust even for overlapping arcs).
                 Color.clear
@@ -77,6 +90,7 @@ struct TapColorGame: View {
                                     .padding(2)
                             }
                             .frame(width: 64, height: 64)
+                            .hint(.source, when: nextRegionIndex.map { regions[$0].target == color && selected != color } ?? false)
                             .scaleEffect(selected == color ? 1.15 : 1.0)
                             .rotationEffect(.degrees(chipWiggle == color ? 8 : 0))
                         }
@@ -87,6 +101,20 @@ struct TapColorGame: View {
                 .position(x: w / 2, y: h * 0.90)
             }
         }
+    }
+
+    // MARK: Helper hand
+
+    private var nextRegionIndex: Int? {
+        regions.indices.first { !filled.contains($0) }
+    }
+
+    /// Design-space y of a good tap point inside the region.
+    private func hintY(for region: ColorRegion) -> CGFloat {
+        if case .arcBand(let outer, let thickness) = region.shape {
+            return region.y - (outer - thickness) / 2
+        }
+        return region.y
     }
 
     // MARK: Rendering

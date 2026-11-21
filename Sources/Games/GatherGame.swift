@@ -34,6 +34,7 @@ struct GatherGame: View {
 
     private var goodCount: Int { min(count, goodPositions.count) }
     private var hasDecoys: Bool { decoyGuard != nil }
+    private var nextGood: Int? { (0..<goodCount).first { !collected.contains($0) } }
 
     var body: some View {
         GeometryReader { geo in
@@ -69,6 +70,7 @@ struct GatherGame: View {
                 // Container.
                 ArtView(key: container)
                     .frame(width: basketRect.width, height: basketRect.height)
+                    .hint(.destination)
                     .position(x: basketRect.midX, y: basketRect.midY)
 
                 // Collected items resting in the container.
@@ -89,6 +91,8 @@ struct GatherGame: View {
                         let home = CGPoint(x: w * unit.x, y: h * unit.y)
                         ArtView(key: item)
                             .frame(width: itemSize, height: itemSize)
+                            // Never demonstrate a decoy — only good items.
+                            .hint(.source, when: !isDecoy && idx == nextGood && dragging == nil)
                             .saturation(isDecoy ? 0.7 : 1)
                             .offset(dragOffsets[idx] ?? .zero)
                             .position(home)
@@ -136,7 +140,7 @@ struct GatherGame: View {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.7)) {
                 _ = collected.insert(idx)
             }
-            audio.speak("What good \(item.displayName)!")
+            audio.say(["What good", "\(item.displayName)!"])
             if collected.count == goodCount {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: onComplete)
             }

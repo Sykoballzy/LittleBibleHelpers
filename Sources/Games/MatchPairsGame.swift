@@ -27,6 +27,7 @@ struct MatchPairsGame: View {
                 let cardHeight = (geo.size.height - spacing - 28) / 2
                 let cardWidth = min(cardHeight * 0.8,
                                     (geo.size.width - 120 - spacing * CGFloat(cols - 1)) / CGFloat(cols))
+                let hint = hintIDs
                 VStack(spacing: spacing) {
                     ForEach(0..<2, id: \.self) { row in
                         HStack(spacing: spacing) {
@@ -38,6 +39,8 @@ struct MatchPairsGame: View {
                                     isMatched: matchedIDs.contains(card.id)
                                 )
                                 .frame(width: cardWidth, height: cardWidth / 0.8)
+                                .hint(.source, when: card.id == hint.source)
+                                .hint(.destination, when: card.id == hint.destination)
                                 .onTapGesture { tap(card) }
                             }
                         }
@@ -47,6 +50,17 @@ struct MatchPairsGame: View {
             }
         }
         .onAppear(perform: setUp)
+    }
+
+    /// Helper hand: tap one card, then its twin. If one card is already
+    /// face-up, point straight at its twin.
+    private var hintIDs: (source: UUID?, destination: UUID?) {
+        let open = cards.filter { !matchedIDs.contains($0.id) }
+        if let upID = faceUpIDs.first, let up = cards.first(where: { $0.id == upID }) {
+            return (open.first { $0.id != upID && $0.art == up.art }?.id, nil)
+        }
+        guard let first = open.first else { return (nil, nil) }
+        return (first.id, open.first { $0.id != first.id && $0.art == first.art }?.id)
     }
 
     private func setUp() {
@@ -78,7 +92,7 @@ struct MatchPairsGame: View {
                 }
                 Haptics.success()
                 if let art = firstArt {
-                    audio.speak("You found the \(art.displayName)s!")
+                    audio.say(["You found the", "\(art.pluralName)!"])
                 }
             } else {
                 withAnimation { faceUpIDs = [] }

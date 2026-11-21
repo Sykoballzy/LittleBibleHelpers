@@ -70,6 +70,7 @@ struct ActivityCard: View {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .fill(accent.opacity(0.15))
                     ArtView(key: activity.icon).padding(10)
+                        .breathing(0.025)
                 }
                 .frame(width: 92, height: 92)
 

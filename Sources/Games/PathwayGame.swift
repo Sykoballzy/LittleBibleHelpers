@@ -65,6 +65,7 @@ struct PathwayGame: View {
             let gridW = cellSize * CGFloat(Self.cols)
             let gridH = cellSize * CGFloat(Self.rows)
             let origin = CGPoint(x: (w - gridW) / 2, y: (h * 0.80 - gridH) / 2 + h * 0.02)
+            let nextStep = done ? nil : nextStepTowardGoal
 
             ZStack {
                 // Tiles.
@@ -77,6 +78,7 @@ struct PathwayGame: View {
                                 .strokeBorder(Theme.outline.opacity(0.12), lineWidth: 2)
                         )
                         .frame(width: cellSize * 0.94, height: cellSize * 0.94)
+                        .hint(.source, when: cell == nextStep)
                         .position(center(of: cell, origin: origin, cellSize: cellSize))
                         .onTapGesture { tapTile(cell) }
                 }
@@ -174,6 +176,32 @@ struct PathwayGame: View {
                 pulse = true
             }
         }
+    }
+
+    // MARK: Helper hand
+
+    /// First tile on the shortest open path to the goal (breadth-first).
+    private var nextStepTowardGoal: Cell? {
+        var cameFrom: [Cell: Cell] = [:]
+        var queue = [walkerCell]
+        var seen: Set<Cell> = [walkerCell]
+        while !queue.isEmpty {
+            let cell = queue.removeFirst()
+            if cell == Self.goalCell { break }
+            for next in [Cell(col: cell.col + 1, row: cell.row), Cell(col: cell.col, row: cell.row + 1),
+                         Cell(col: cell.col, row: cell.row - 1), Cell(col: cell.col - 1, row: cell.row)]
+            where isOpen(next) && !seen.contains(next) {
+                seen.insert(next)
+                cameFrom[next] = cell
+                queue.append(next)
+            }
+        }
+        guard cameFrom[Self.goalCell] != nil || walkerCell == Self.goalCell else { return nil }
+        var step = Self.goalCell
+        while let previous = cameFrom[step], previous != walkerCell {
+            step = previous
+        }
+        return step == walkerCell ? nil : step
     }
 
     // MARK: Geometry

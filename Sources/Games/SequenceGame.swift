@@ -50,6 +50,7 @@ struct SequenceGame: View {
                 HStack(spacing: 22) {
                     ForEach(trayOrder.filter { $0 >= placedCount }, id: \.self) { index in
                         SequenceTile(step: steps[index], width: tileWidth * 0.9)
+                            .hint(.source, when: index == placedCount)
                             .matchedGeometryEffect(id: index, in: placing)
                             .rotationEffect(.degrees(wiggling == index ? 5 : 0))
                             .onTapGesture { choose(index) }

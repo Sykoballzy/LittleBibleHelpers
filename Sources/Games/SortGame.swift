@@ -38,6 +38,7 @@ struct SortGame: View {
                         .map { ArtViewItem(id: $0.id, art: $0.art) }
                     BinView(category: category, contents: contents)
                         .frame(width: binRects[index].width, height: binRects[index].height)
+                        .hint(.destination, when: category.id == nextPiece?.categoryID)
                         .position(x: binRects[index].midX, y: binRects[index].midY)
                 }
 
@@ -47,6 +48,7 @@ struct SortGame: View {
                         let home = trayPosition(index: index, count: pieces.count, size: geo.size)
                         ArtView(key: piece.art)
                             .frame(width: pieceSize, height: pieceSize)
+                            .hint(.source, when: piece.id == nextPiece?.id && dragging == nil)
                             .rotationEffect(.degrees(wrongShake == piece.id ? 8 : 0))
                             .offset(dragOffsets[piece.id] ?? .zero)
                             .position(home)
@@ -73,6 +75,11 @@ struct SortGame: View {
                 pieces = items.map { Piece(art: $0.art, categoryID: $0.categoryID) }.shuffled()
             }
         }
+    }
+
+    /// Helper hand demonstrates the first unsorted item.
+    private var nextPiece: Piece? {
+        pieces.first { !placedIDs.contains($0.id) }
     }
 
     private func binFrames(in size: CGSize) -> [CGRect] {
@@ -118,7 +125,7 @@ struct SortGame: View {
             _ = placedIDs.insert(piece.id)
         }
         if let category = categories.first(where: { $0.id == piece.categoryID }) {
-            audio.speak("The \(piece.art.displayName) goes in \(category.title)!")
+            audio.say(["The", piece.art.displayName, "goes in", "\(category.title)!"])
         }
         if placedIDs.count == pieces.count {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.1, execute: onComplete)

@@ -31,6 +31,11 @@ struct RootView: View {
         }
         .onAppear {
             progress.switchProfile(settings.activeProfileID)
+            // A shared family iPad opens on "Who's playing?" so every child
+            // lands in their OWN sticker book (no transition at launch).
+            if settings.hasMultipleChildren && router.screen == .home {
+                router.screen = .whoIsPlaying
+            }
         }
     }
 
@@ -39,6 +44,8 @@ struct RootView: View {
         switch router.screen {
         case .home:
             HomeView()
+        case .whoIsPlaying:
+            WhoIsPlayingView()
         case .worldMap:
             WorldMapView()
         case .storyHub(let worldID):

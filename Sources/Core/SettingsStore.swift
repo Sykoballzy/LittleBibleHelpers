@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum AgeBand: String, CaseIterable, Identifiable {
+enum AgeBand: String, CaseIterable, Identifiable, Codable {
     case littleOnes
     case bigHelpers
 
@@ -35,12 +35,19 @@ struct ChildProfile: Identifiable, Codable, Hashable {
     var id = UUID()
     var name: String
     var gender: ChildGender
+    /// Per-child difficulty. nil = not chosen yet → follows the family
+    /// default (which is also what every pre-existing profile decodes to,
+    /// so older saved data loads unchanged).
+    var ageBand: AgeBand? = nil
 }
 
 final class SettingsStore: ObservableObject {
     @Published var narrationEnabled: Bool { didSet { save() } }
     @Published var soundEffectsEnabled: Bool { didSet { save() } }
-    @Published var ageBand: AgeBand { didSet { save() } }
+    /// Family-wide difficulty: used when there are no profiles, and by any
+    /// child whose own age band hasn't been set. (Stored under the original
+    /// "ageBand" key, so the old single setting carries over.)
+    @Published var defaultAgeBand: AgeBand { didSet { save() } }
     @Published var meetingModeOn: Bool { didSet { save() } }
     @Published var profiles: [ChildProfile] { didSet { save() } }
     @Published var activeProfileID: UUID? { didSet { save() } }
@@ -57,6 +64,23 @@ final class SettingsStore: ObservableObject {
         (activeProfile?.name ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    /// The ACTIVE child's difficulty. Setting it changes only that child —
+    /// a 6-year-old cousin on "Ages 4–5" no longer changes it for everyone.
+    var ageBand: AgeBand {
+        get { activeProfile?.ageBand ?? defaultAgeBand }
+        set {
+            if let id = activeProfile?.id,
+               let index = profiles.firstIndex(where: { $0.id == id }) {
+                profiles[index].ageBand = newValue
+            } else {
+                defaultAgeBand = newValue
+            }
+        }
+    }
+
+    /// True when the app should ask "Who's playing?" at launch.
+    var hasMultipleChildren: Bool { profiles.count > 1 }
+
     /// The active child's look in the games.
     var childGender: ChildGender {
         activeProfile?.gender ?? .boy
@@ -65,7 +89,7 @@ final class SettingsStore: ObservableObject {
     init() {
         narrationEnabled = defaults.object(forKey: "narrationEnabled") as? Bool ?? true
         soundEffectsEnabled = defaults.object(forKey: "soundEffectsEnabled") as? Bool ?? true
-        ageBand = AgeBand(rawValue: defaults.string(forKey: "ageBand") ?? "") ?? .littleOnes
+        defaultAgeBand = AgeBand(rawValue: defaults.string(forKey: "ageBand") ?? "") ?? .littleOnes
         meetingModeOn = defaults.bool(forKey: "meetingModeOn")
 
         if let data = defaults.data(forKey: "profiles"),
@@ -99,7 +123,13 @@ final class SettingsStore: ObservableObject {
         let profile = ChildProfile(name: name.trimmingCharacters(in: .whitespacesAndNewlines),
                                    gender: gender)
         profiles.append(profile)
-        activeProfileID = profile.id
+        // Only the very first child becomes active automatically. Adding a
+        // cousin must NOT silently swap out the child who was playing —
+        // that made it look like everyone's progress had reset. Children
+        // pick themselves on the "Who's playing?" screen instead.
+        if activeProfileID == nil || profiles.count == 1 {
+            activeProfileID = profile.id
+        }
         return profile
     }
 
@@ -113,7 +143,7 @@ final class SettingsStore: ObservableObject {
     private func save() {
         defaults.set(narrationEnabled, forKey: "narrationEnabled")
         defaults.set(soundEffectsEnabled, forKey: "soundEffectsEnabled")
-        defaults.set(ageBand.rawValue, forKey: "ageBand")
+        defaults.set(defaultAgeBand.rawValue, forKey: "ageBand")
         defaults.set(meetingModeOn, forKey: "meetingModeOn")
         if let data = try? JSONEncoder().encode(profiles) {
             defaults.set(data, forKey: "profiles")

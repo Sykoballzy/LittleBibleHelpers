@@ -88,6 +88,7 @@ struct BoardTheArkGame: View {
             let animalSize = min(w, h) * 0.19
             let rampDX = scene.rampBase.x - scene.rampTop.x
             let rampDY = scene.rampBase.y - scene.rampTop.y
+            let hint = hintIDs
 
             ZStack {
                 // Water beneath the ark.
@@ -143,6 +144,8 @@ struct BoardTheArkGame: View {
                         }
                         ArtView(key: passenger.art)
                             .frame(width: size, height: size)
+                            .hint(.source, when: passenger.id == hint.source)
+                            .hint(.destination, when: passenger.id == hint.destination)
                     }
                     .scaleEffect(isSelected ? 1.15 : 1.0)
                     .rotationEffect(.degrees(
@@ -166,6 +169,20 @@ struct BoardTheArkGame: View {
             withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { bob = true }
             withAnimation(.easeInOut(duration: 0.22).repeatForever(autoreverses: true)) { wiggle = true }
         }
+    }
+
+    /// Helper hand: tap an animal, then its partner. If one is already
+    /// picked, point straight at its partner.
+    private var hintIDs: (source: UUID?, destination: UUID?) {
+        guard phase == .boarding else { return (nil, nil) }
+        let waiting = passengers.filter {
+            (spots[$0.id] ?? .meadow) == .meadow && !walkingIDs.contains($0.id)
+        }
+        if let selectedID, let picked = passengers.first(where: { $0.id == selectedID }) {
+            return (waiting.first { $0.id != selectedID && $0.art == picked.art }?.id, nil)
+        }
+        guard let first = waiting.first else { return (nil, nil) }
+        return (first.id, waiting.first { $0.id != first.id && $0.art == first.art }?.id)
     }
 
     private func setUp() {
@@ -232,7 +249,7 @@ struct BoardTheArkGame: View {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
                 selectedID = passenger.id
             }
-            audio.speak("A \(passenger.art.displayName)! Where is the other \(passenger.art.displayName)?")
+            audio.say(["\(passenger.art.displayName.capitalized)!", "Where is the other one?"])
             return
         }
 
@@ -245,7 +262,7 @@ struct BoardTheArkGame: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 withAnimation { nudged = nil }
             }
-            audio.speak("That's the \(passenger.art.displayName)! Let's find the other \(current.art.displayName)!")
+            audio.say(["That's the", "\(passenger.art.displayName)!", "Let's find the other", "\(current.art.displayName)!"])
         }
     }
 
@@ -254,7 +271,7 @@ struct BoardTheArkGame: View {
     private func boardPair(_ first: Passenger, _ second: Passenger) {
         Haptics.success()
         selectedID = nil
-        audio.speak("Two \(first.art.pluralName)! Up the ramp they go!")
+        audio.say(["Two", "\(first.art.pluralName)!", "Up the ramp they go!"])
 
         let firstSlot = nextDeckSlot
         let secondSlot = nextDeckSlot + 1
@@ -270,7 +287,7 @@ struct BoardTheArkGame: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { arkBounce = false }
             }
-            audio.speak("Two \(first.art.pluralName) are safe on the ark!")
+            audio.say(["Two", first.art.pluralName, "are safe on the ark!"])
 
             if boardedCount == total {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.8, execute: startPayoff)

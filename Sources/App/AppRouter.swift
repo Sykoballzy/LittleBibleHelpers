@@ -2,6 +2,7 @@ import SwiftUI
 
 enum Screen: Hashable {
     case home
+    case whoIsPlaying
     case worldMap
     case storyHub(worldID: String)
     case game(worldID: String, activityID: String)

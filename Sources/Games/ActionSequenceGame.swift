@@ -55,6 +55,7 @@ struct ActionSequenceGame: View {
                 // Central object that transforms.
                 ArtView(key: centralArt)
                     .frame(width: centralSize, height: centralSize)
+                    .hint(.destination, when: stepIndex < steps.count)
                     .scaleEffect(bump ? 1.12 : 1.0)
                     .id(centralArt)
                     .transition(.scale.combined(with: .opacity))
@@ -67,6 +68,7 @@ struct ActionSequenceGame: View {
                     ArtView(key: tool)
                         .padding(toolSize * 0.16)
                         .frame(width: toolSize, height: toolSize)
+                        .hint(.source, when: isNext)
                         .background(
                             Circle()
                                 .fill(Color.white)
@@ -137,7 +139,7 @@ struct ActionSequenceGame: View {
             // Steps can ask for several uses (fill ALL the jars).
             repsDone += 1
             if repsDone < steps[stepIndex].reps {
-                audio.speak("Again! \(steps[stepIndex].prompt)")
+                audio.say(["Again!", steps[stepIndex].prompt])
                 return
             }
 

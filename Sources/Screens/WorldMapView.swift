@@ -108,6 +108,7 @@ struct JourneyStop: View {
                         Circle().fill(Color.white)
                         Circle().fill(world.accent.opacity(0.16)).padding(6)
                         ArtView(key: world.icon).padding(20)
+                            .breathing(0.025)
                         Circle().strokeBorder(world.accent, lineWidth: 4)
                     }
                     .frame(width: 132, height: 132)

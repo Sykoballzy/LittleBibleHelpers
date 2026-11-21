@@ -53,6 +53,18 @@ struct ColoringPageGame: View {
                             tap(at: location, frame: frame, canvas: canvas)
                         }
                         .position(x: origin.x + frame.width / 2, y: origin.y + frame.height / 2)
+
+                    // Helper hand target: a spot inside the next uncolored
+                    // region. With no color chosen yet, the hand first taps
+                    // that region's chip, then the spot.
+                    if !finished, let seed = nextSeed(canvas: canvas) {
+                        Color.clear
+                            .frame(width: 40, height: 40)
+                            .hint(hasTool ? .source : .destination)
+                            .position(x: origin.x + seed.x * frame.width,
+                                      y: origin.y + seed.y * frame.height)
+                            .allowsHitTesting(false)
+                    }
                 } else {
                     Text("This page is still being painted…")
                         .font(Theme.body(20))
@@ -76,6 +88,7 @@ struct ColoringPageGame: View {
                                     .padding(2)
                             }
                             .frame(width: 60, height: 60)
+                            .hint(.source, when: !hasTool && color == hintColor)
                             .scaleEffect(selected == color ? 1.15 : 1.0)
                         }
                         .buttonStyle(SquishyButtonStyle())
@@ -112,6 +125,22 @@ struct ColoringPageGame: View {
         .onAppear {
             canvasHolder.load(page: page)
         }
+    }
+
+    // MARK: Helper hand
+
+    private var hasTool: Bool { selected != nil || wandSelected }
+
+    private func nextSeed(canvas: ColoringCanvas) -> ColorSeed? {
+        seeds.first { seed in
+            !canvas.isColored(x: Int(seed.x * canvas.size.width),
+                              y: Int(seed.y * canvas.size.height))
+        }
+    }
+
+    private var hintColor: PaletteColor? {
+        guard let canvas = canvasHolder.canvas else { return nil }
+        return nextSeed(canvas: canvas)?.target
     }
 
     // MARK: Layout

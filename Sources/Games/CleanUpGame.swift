@@ -86,6 +86,7 @@ struct CleanUpGame: View {
                             if !cleaned.contains(i) {
                                 SmudgeView()
                                     .frame(width: smudgeSize, height: smudgeSize)
+                                    .hint(.destination, when: i == (0..<spots.count).first { !cleaned.contains($0) })
                                     .offset(y: task.target == nil ? 0 : smudgeSize * 0.1)
                             } else if sparkles.contains(i) {
                                 StarShape()
@@ -103,6 +104,7 @@ struct CleanUpGame: View {
                 if let task {
                     ArtView(key: task.tool)
                         .frame(width: toolSize, height: toolSize)
+                        .hint(.source, when: !isDragging && !finished)
                         .scaleEffect(isDragging ? 1.1 : (toolPop ? 1.15 : 1.0))
                         .offset(dragOffset)
                         .position(toolHome)
@@ -181,7 +183,7 @@ struct CleanUpGame: View {
                     withAnimation { toolPop = false }
                 }
                 if let next = self.task {
-                    audio.speak("Now — \(next.prompt)")
+                    audio.say(["Now", next.prompt])
                 }
             }
         } else {

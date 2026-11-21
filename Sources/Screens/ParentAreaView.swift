@@ -190,7 +190,7 @@ struct ParentAreaView: View {
                 .font(.system(size: 15, design: .rounded))
                 .foregroundColor(Theme.textDark.opacity(0.6))
 
-            sectionTitle("Child's age")
+            sectionTitle(settings.activeProfile.map { "\($0.name)'s age" } ?? "Child's age")
 
             HStack(spacing: 12) {
                 ForEach(AgeBand.allCases) { band in
@@ -210,7 +210,7 @@ struct ParentAreaView: View {
                 }
             }
 
-            Text("The age setting adjusts difficulty — how many pairs to match, how high to count.")
+            Text("The age setting adjusts difficulty — how many pairs to match, how high to count. Each child has their own; select a child above to change theirs.")
                 .font(.system(size: 15, design: .rounded))
                 .foregroundColor(Theme.textDark.opacity(0.6))
         }

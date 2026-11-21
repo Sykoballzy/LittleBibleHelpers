@@ -45,6 +45,7 @@ struct WorldCollectionSection: View {
     let world: BibleWorld
 
     @EnvironmentObject private var progress: ProgressStore
+    @EnvironmentObject private var audio: AudioService
 
     private var allCollectibles: [Collectible] {
         world.activities.map(\.reward) + (world.bonusReward.map { [$0] } ?? [])
@@ -115,9 +116,15 @@ struct WorldCollectionSection: View {
                         VStack(spacing: 6) {
                             ZStack {
                                 Circle().fill(Theme.cream)
+                                // Stickers are alive: they breathe, and hop
+                                // when touched. (Rive animations slot in here.)
                                 ArtView(key: collectible.art).padding(10)
+                                    .breathing(0.03)
                             }
                             .frame(height: 84)
+                            .reactsToTouch {
+                                audio.speak(collectible.name)
+                            }
                             Text(collectible.name)
                                 .font(Theme.body(14))
                                 .foregroundColor(Theme.textDark)

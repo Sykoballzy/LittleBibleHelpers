@@ -17,6 +17,61 @@ Ideas captured but not yet built. Ordered roughly by priority.
   Travis is shopping: new low-end M4 Mac mini (or Apple Certified Refurbished)
   over the used market.
 
+## 0.5 Playtest 2026-11-21: first-play polish (BUILT on feature/first-play-polish)
+
+Cousin Sage (6, first time, silent Meeting Mode) couldn't work out the games
+without grown-ups explaining. Scarlett (4) aces them all, but she learned
+them with sound and with us beside her. Root cause: the instructions were a
+spoken intro line (muted in Meeting Mode) plus subtitle text (can't read).
+Shipped on the branch:
+- **Helper hand** (Core/HintSystem.swift): a silent ghost finger shows the
+  next move. Runs on the first play of each game TYPE per child, then only
+  after 8s idle. All 15 templates are tagged via `.hint(.source/.destination)`.
+- **"Who's playing?"** launch screen + player chip on Home. Adding a child no
+  longer silently switches the active child (that looked like a reset).
+- **Age band per child** (a 6-year-old on 4–5 doesn't change it for Scarlett).
+- **Motion pass** (Core/Motion.swift): breathing art, hop-on-touch stickers,
+  star bursts on every correct move, a happier sticker reveal.
+- **Narration clips**: AudioService plays recorded clips when present, falls
+  back to the system voice otherwise. Built lines are split into pieces.
+  Recording sheet: NARRATION_CLIPS.csv (492 clips, ~13.6K characters).
+
+## 0.6 Sticker World: the new collection (Travis 2026-11-21, approved direction)
+
+Replace the list-style "My Collection" with a place each child BUILDS.
+- One wide, side-scrolling landscape per child (sky / hills / water /
+  garden), saved per profile. Starts nearly empty; fills as they earn.
+- Every earned sticker is placeable: drag from a tray to anywhere, and it
+  stays. Free play, no rules, no wrong spot. Move it again any time.
+- Stickers are alive: idle breathing/blink, a reaction on tap (lion yawns,
+  dove flaps off and returns), a settle-bounce when placed.
+- Ambient life: drifting clouds, swaying grass, fish in the water, birds in
+  the sky. Calm and silent, made for meetings.
+- **Celebration becomes the bridge:** win a game, the new sticker pops out,
+  and the child carries it straight into their world. "Celebrate in their
+  way": every win visibly grows something that's theirs.
+- Data: ProgressData gets `placements: [stickerID: (x, y, scale)]` stored
+  per child. MUST use decodeIfPresent so existing progress files still load.
+- Build order: (1) the scene with current PNGs + the Motion.swift modifiers,
+  (2) swap stickers for Rive files one at a time as they're made.
+- Content rules still apply in the world: nothing pagan, no holiday
+  decorations, no crosses, original art only.
+
+## 0.7 Rive character pipeline (Travis 2026-11-21)
+
+- Rive over Blender: small files, interactive state machines (idle / tap /
+  placed / cheer), and a runtime for BOTH SwiftUI and Flutter, so the assets
+  survive the Android rewrite. Blender is only for a few rendered hero
+  moments (rainbow, Jonah, world-complete), never for 80+ stickers.
+- Pilot: Noah + 4–5 animals. One animal rig is reused across species.
+- Integration point: ArtView (an `art_<key>.riv` beats the PNG beats the vector).
+
+## 0.8 Recorded voice (Travis 2026-11-21)
+
+- ElevenLabs subscription; use a plan with a commercial license.
+- Record from NARRATION_CLIPS.csv into Narration/ (see Narration/README.md).
+- Kids' names are never recorded; they show on screen instead.
+
 ## 1. The Art Pass (IN PROGRESS — spec shipped 2026-07-08)
 
 - `ART_SPEC.md` written: 73-asset manifest, master style prompt, doctrinal

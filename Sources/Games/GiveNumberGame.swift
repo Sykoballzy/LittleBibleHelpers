@@ -65,6 +65,7 @@ struct GiveNumberGame: View {
                     // The container receiving the items.
                     ArtView(key: container)
                         .frame(width: containerRect.width, height: containerRect.height)
+                        .hint(.destination, when: !finished)
                         .position(x: containerRect.midX, y: containerRect.midY)
 
                     // Items already given, resting on the container.
@@ -82,6 +83,7 @@ struct GiveNumberGame: View {
                             let home = trayPosition(index: index, count: tray.count, size: geo.size)
                             ArtView(key: trayItem.art)
                                 .frame(width: itemSize, height: itemSize)
+                                .hint(.source, when: trayItem.id == nextTargetID && dragging == nil && !finished)
                                 .rotationEffect(.degrees(wiggleID == trayItem.id ? 8 : 0))
                                 .offset(dragOffsets[trayItem.id] ?? .zero)
                                 .position(home)
@@ -106,6 +108,12 @@ struct GiveNumberGame: View {
             }
         }
         .onAppear(perform: setUp)
+    }
+
+    /// Helper hand only ever demonstrates a RIGHT item (never a decoy).
+    private var nextTargetID: UUID? {
+        guard givenIDs.count < target else { return nil }
+        return tray.first { $0.isTarget && !givenIDs.contains($0.id) }?.id
     }
 
     private func setUp() {
@@ -153,7 +161,7 @@ struct GiveNumberGame: View {
             if givenIDs.count == target {
                 finished = true
                 Haptics.success()
-                audio.speak("\(target)! You found every \(item.displayName)!")
+                audio.say(["\(target)!", "You found every", "\(item.displayName)!"])
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.6, execute: onComplete)
             } else {
                 audio.speak("\(givenIDs.count)")
@@ -170,7 +178,7 @@ struct GiveNumberGame: View {
             }
             if decoyRefusals < 2 {
                 decoyRefusals += 1
-                audio.speak("That's a \(trayItem.art.displayName) — we only need \(item.pluralName)!")
+                audio.say(["That's the", trayItem.art.displayName, "We only need", "\(item.pluralName)!"])
             }
         }
     }

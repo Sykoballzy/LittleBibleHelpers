@@ -58,6 +58,7 @@ struct DeliverGame: View {
                         }
                         ArtView(key: person)
                             .frame(width: personSize, height: personSize)
+                            .hint(.destination, when: index == nextRecipient)
                             .rotationEffect(.degrees(isReacting ? 7 : 0))
                     }
                     .offset(x: gone ? w * 0.35 : 0,
@@ -92,6 +93,7 @@ struct DeliverGame: View {
                     ArtView(key: item)
                         .padding(itemSize * 0.12)
                         .frame(width: itemSize, height: itemSize)
+                        .hint(.source, when: !isDragging)
                         .background(
                             Circle()
                                 .fill(Color.white)
@@ -151,6 +153,11 @@ struct DeliverGame: View {
         withAnimation(.spring(response: 0.45, dampingFraction: 0.6)) {
             dragOffset = .zero
         }
+    }
+
+    /// Helper hand carries the item to the first person still waiting.
+    private var nextRecipient: Int? {
+        targets.indices.first { !departed.contains($0) && reacting != $0 }
     }
 
     private func deliver(to index: Int) {

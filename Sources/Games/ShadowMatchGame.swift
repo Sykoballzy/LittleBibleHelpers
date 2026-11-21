@@ -43,6 +43,7 @@ struct ShadowMatchGame: View {
                         }
                     }
                     .frame(width: slotSize, height: slotSize)
+                    .hint(.destination, when: item == nextItem)
                     .position(x: shadowRects[index].midX, y: shadowRects[index].midY)
                 }
 
@@ -53,6 +54,7 @@ struct ShadowMatchGame: View {
                                             yFraction: 0.76, itemSize: slotSize)[index]
                         ArtView(key: item)
                             .frame(width: slotSize * 0.9, height: slotSize * 0.9)
+                            .hint(.source, when: item == nextItem && dragging == nil)
                             .matchedGeometryEffect(id: item, in: matching)
                             .rotationEffect(.degrees(wrong == item ? 8 : 0))
                             .offset(dragOffsets[item] ?? .zero)
@@ -83,6 +85,11 @@ struct ShadowMatchGame: View {
         }
     }
 
+    /// Helper hand demonstrates the first animal still in the tray.
+    private var nextItem: ArtKey? {
+        trayOrder.first { !matched.contains($0) }
+    }
+
     private func rowRects(count: Int, size: CGSize, yFraction: CGFloat, itemSize: CGFloat) -> [CGRect] {
         guard count > 0 else { return [] }
         return (0..<count).map { i in
@@ -101,7 +108,7 @@ struct ShadowMatchGame: View {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
                 _ = matched.insert(item)
             }
-            audio.speak("The \(item.displayName) matches!")
+            audio.say(["The", item.displayName, "matches!"])
             if matched.count == items.count {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.1, execute: onComplete)
             }

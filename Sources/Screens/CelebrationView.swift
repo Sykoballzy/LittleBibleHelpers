@@ -15,6 +15,7 @@ struct CelebrationView: View {
 
     @State private var revealed = false
     @State private var bonusRevealed = false
+    @State private var cheer = false
 
     private var world: BibleWorld? { ContentLibrary.world(worldID) }
 
@@ -33,7 +34,10 @@ struct CelebrationView: View {
 
             if let pair = ContentLibrary.lookup(worldID: worldID, activityID: activityID) {
                 VStack(spacing: 18) {
-                    BannerTitle(text: worldComplete ? "You Did It!" : "Great Job!",
+                    // The name is shown, not spoken, once recorded narration
+                    // is in (a recorded voice can't say every child's name).
+                    BannerTitle(text: (worldComplete ? "You Did It" : "Great Job")
+                                    + (settings.cheerName.isEmpty ? "!" : ", \(settings.cheerName)!"),
                                 color: Theme.leaf, textSize: 42)
 
                     Text(pair.activity.completionLine)
@@ -47,6 +51,14 @@ struct CelebrationView: View {
                                        height: worldComplete ? 150 : 200)
                                 .scaleEffect(revealed ? 1 : 0.1)
                                 .opacity(revealed ? 1 : 0)
+                                // The new sticker does a happy little hop,
+                                // then keeps breathing; tap it to make it jump.
+                                .offset(y: cheer ? -16 : 0)
+                                .breathing(0.03)
+                                .reactsToTouch()
+                                .overlay {
+                                    if revealed { RevealBurst() }
+                                }
                             Text(pair.activity.reward.name)
                                 .font(Theme.body(18))
                                 .foregroundColor(Theme.textDark.opacity(0.72))
@@ -98,6 +110,13 @@ struct CelebrationView: View {
         withAnimation(.spring(response: 0.6, dampingFraction: 0.6).delay(0.25)) {
             revealed = true
         }
+        // Two gentle hops after the reveal.
+        withAnimation(.easeInOut(duration: 0.22).repeatCount(4, autoreverses: true).delay(0.85)) {
+            cheer = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { cheer = false }
+        }
         if worldComplete {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.55).delay(0.9)) {
                 bonusRevealed = true
@@ -108,9 +127,12 @@ struct CelebrationView: View {
             let name = settings.cheerName
             let cheer = name.isEmpty ? "" : ", \(name)"
             if worldComplete {
-                audio.speak("You did it\(cheer)! You finished \(world?.title ?? "the story") and earned a new friend!")
+                audio.say(["You did it!", "You finished", world?.title ?? "the story", "and earned a new friend!"],
+                          fallback: "You did it\(cheer)! You finished \(world?.title ?? "the story") and earned a new friend!")
             } else {
-                audio.speak("Great job\(cheer)! " + pair.activity.completionLine)
+                // Recorded clips can't say the child's name; the system voice can.
+                audio.say(["Great job!", pair.activity.completionLine],
+                          fallback: "Great job\(cheer)! " + pair.activity.completionLine)
             }
         }
     }
@@ -174,6 +196,29 @@ struct GentleSparkles: View {
                 }
             }
             twinkle = true
+        }
+    }
+}
+
+/// One soft ring of stars blooming out from behind the new sticker.
+private struct RevealBurst: View {
+    @State private var bloom = false
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<10, id: \.self) { i in
+                let angle = Double(i) / 10 * 2 * .pi
+                StarShape()
+                    .fill([Theme.sunny, Theme.coral, Theme.sky, Theme.berry, Theme.leaf][i % 5])
+                    .frame(width: 22, height: 22)
+                    .offset(x: bloom ? CGFloat(cos(angle)) * 150 : 0,
+                            y: bloom ? CGFloat(sin(angle)) * 150 : 0)
+                    .opacity(bloom ? 0 : 0.9)
+            }
+        }
+        .allowsHitTesting(false)
+        .onAppear {
+            withAnimation(.easeOut(duration: 1.2).delay(0.3)) { bloom = true }
         }
     }
 }

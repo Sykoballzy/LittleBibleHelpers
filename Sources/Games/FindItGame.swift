@@ -64,6 +64,7 @@ struct FindItGame: View {
                             }
                             .padding(12)
                             .frame(width: cardSize, height: cardSize)
+                            .hint(.source, when: item == target && found == nil)
                             .background(
                                 RoundedRectangle(cornerRadius: 26, style: .continuous)
                                     .fill(Color.white)
@@ -95,14 +96,14 @@ struct FindItGame: View {
         if item == target {
             Haptics.success()
             withAnimation(.spring(response: 0.35, dampingFraction: 0.5)) { found = item }
-            audio.speak("You found the \(target.displayName)!")
+            audio.say(["You found the", "\(target.displayName)!"])
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 found = nil
                 if roundIndex + 1 < order.count {
                     roundIndex += 1
                     layout.shuffle()
                     if let next = self.target {
-                        audio.speak("Find the \(next.displayName)!")
+                        audio.say(["Find the", "\(next.displayName)!"])
                     }
                 } else {
                     onComplete()
@@ -114,7 +115,7 @@ struct FindItGame: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
                 withAnimation { wrong = nil }
             }
-            audio.speak("That's the \(item.displayName). Try again!")
+            audio.say(["That's the", item.displayName, "Try again!"])
         }
     }
 }
