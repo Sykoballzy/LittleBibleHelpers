@@ -92,7 +92,11 @@ struct MatchPairsGame: View {
                 }
                 Haptics.success()
                 if let art = firstArt {
-                    audio.say(["You found the", "\(art.pluralName)!"])
+                    if art.isProperName {
+                        audio.say(["You found", "\(art.displayName)!"])
+                    } else {
+                        audio.say(["You found the", "\(art.pluralName)!"])
+                    }
                 }
             } else {
                 withAnimation { faceUpIDs = [] }

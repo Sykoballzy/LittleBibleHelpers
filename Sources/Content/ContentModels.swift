@@ -109,11 +109,39 @@ enum ArtKey: String, CaseIterable, Hashable {
     }
 
     /// Correct plural for narration ("two sheep", not "two sheeps").
+    /// Every return is a string literal: tools/narration_clips.py reads these
+    /// cases to build the recording sheet.
     var pluralName: String {
         switch self {
         case .sheep: return "sheep"
         case .fish: return "fish"
+        case .bigFish: return "big fish"
+        case .child: return "children"
+        case .brush: return "paintbrushes"
+        case .bread: return "bread"
+        case .fruit: return "fruit"
+        case .soil: return "soil"
+        case .arkPlanks: return "wood"
+        case .jarWater: return "jars of water"
+        case .jarWine, .jarsWine: return "jars of wine"
+        case .jars0, .jars1, .jars2, .jars3: return "big jars"
+        case .noah: return "Noah"
+        case .adam: return "Adam"
+        case .people: return "Adam and Eve"
+        case .david: return "David"
+        case .daniel: return "Daniel"
+        case .jonah: return "Jonah"
+        case .jesus: return "Jesus"
         default: return displayName + "s"
+        }
+    }
+
+    /// People named in the Bible accounts: narration says "You found Noah!",
+    /// never "the Noahs".
+    var isProperName: Bool {
+        switch self {
+        case .noah, .adam, .people, .david, .daniel, .jonah, .jesus: return true
+        default: return false
         }
     }
 }

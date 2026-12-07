@@ -75,6 +75,7 @@ struct CleanUpGame: View {
                 // Cleaned objects stay on screen, freshly clean.
                 if let task {
                     let spots = Array(Self.bands[taskIndex % Self.bands.count].prefix(task.messCount))
+                    let firstDirty: Int? = spots.indices.first(where: { !cleaned.contains($0) })
                     ForEach(0..<spots.count, id: \.self) { i in
                         let spot = CGPoint(x: w * spots[i].x, y: h * spots[i].y)
                         ZStack {
@@ -86,7 +87,7 @@ struct CleanUpGame: View {
                             if !cleaned.contains(i) {
                                 SmudgeView()
                                     .frame(width: smudgeSize, height: smudgeSize)
-                                    .hint(.destination, when: i == (0..<spots.count).first { !cleaned.contains($0) })
+                                    .hint(.destination, when: i == firstDirty)
                                     .offset(y: task.target == nil ? 0 : smudgeSize * 0.1)
                             } else if sparkles.contains(i) {
                                 StarShape()
