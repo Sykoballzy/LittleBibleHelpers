@@ -257,7 +257,7 @@ struct ParentAreaView: View {
                 .font(Theme.body(15))
                 .foregroundColor(Theme.leaf)
 
-            Text("Version 0.1 — Noah's Ark preview")
+            Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—") (\(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"))")
                 .font(.system(size: 14, design: .rounded))
                 .foregroundColor(Theme.textDark.opacity(0.45))
         }

@@ -289,6 +289,7 @@ vo_what_good_75585d10,What good,line piece
 vo_where_is_the_other_one_43651191,Where is the other one?,line piece
 vo_yes_you_counted_a1d15a59,Yes! You counted,line piece
 vo_you_finished_69f80b82,You finished,line piece
+vo_you_found_35491c58,You found,line piece
 vo_you_found_every_e09c2b4b,You found every,line piece
 vo_you_found_the_ce011a03,You found the,line piece
 vo_christian_activities_3a4d17e9,Christian Activities,name
@@ -323,8 +324,6 @@ vo_simon_66cf7a5d,Simon,count label
 vo_thomas_ca1ba53d,Thomas,count label
 vo_adam_57d0c7e2,Adam,word
 vo_adam_and_eve_ce6d3c6d,Adam and Eve,word
-vo_adam_and_eves_13f5a33a,Adam and Eves,word
-vo_adams_ceaa2943,Adams,word
 vo_angel_a83e75ea,angel,word
 vo_angels_73531fdb,angels,word
 vo_ark_326f1e43,ark,word
@@ -336,16 +335,13 @@ vo_baskets_f0a310a0,baskets,word
 vo_bible_7e8eb48d,Bible,word
 vo_bibles_38a6ebda,Bibles,word
 vo_big_fish_4366cd89,big fish,word
-vo_big_fishs_14d6408e,big fishs,word
 vo_big_jar_95cf357c,big jar,word
 vo_big_jars_e430869d,big jars,word
-vo_big_jarss_266468aa,big jarss,word
 vo_bird_977128b2,bird,word
 vo_birds_282327d3,birds,word
 vo_boat_dcb746fb,boat,word
 vo_boats_fc840818,boats,word
 vo_bread_c8647fe5,bread,word
-vo_breads_0c34d922,breads,word
 vo_broom_31820e9a,broom,word
 vo_brooms_d8bd78cb,brooms,word
 vo_brother_35bc1205,brother,word
@@ -353,13 +349,11 @@ vo_brothers_0d110fc2,brothers,word
 vo_chair_5cb49d8a,chair,word
 vo_chairs_e954aefb,chairs,word
 vo_child_e5a0205d,child,word
-vo_childs_a912a86a,childs,word
+vo_children_67a9c9d2,children,word
 vo_cleaning_cloth_7becbede,cleaning cloth,word
 vo_cleaning_cloths_c2b02a57,cleaning cloths,word
 vo_crown_34ea9c90,crown,word
 vo_crowns_3054f959,crowns,word
-vo_daniels_f237d21b,Daniels,word
-vo_davids_1d9b286a,Davids,word
 vo_dove_16b73d19,dove,word
 vo_doves_2c75adde,doves,word
 vo_elephant_e5f12404,elephant,word
@@ -370,7 +364,6 @@ vo_fish_afad8963,fish,word
 vo_friend_cba09f8d,friend,word
 vo_friends_8bdbdcda,friends,word
 vo_fruit_d76a9191,fruit,word
-vo_fruits_fec3a6c6,fruits,word
 vo_giraffe_ec22362f,giraffe,word
 vo_giraffes_15db92d4,giraffes,word
 vo_grandma_f0eea943,grandma,word
@@ -386,13 +379,9 @@ vo_helpers_9e6ab7fa,helpers,word
 vo_house_0cfb455b,house,word
 vo_houses_978dddf8,houses,word
 vo_jar_of_water_8bd7d370,jar of water,word
-vo_jar_of_waters_27c12db9,jar of waters,word
 vo_jar_of_wine_7ac75654,jar of wine,word
-vo_jar_of_wines_6ecc9f65,jar of wines,word
+vo_jars_of_water_2f9cf0c3,jars of water,word
 vo_jars_of_wine_4727c06d,jars of wine,word
-vo_jars_of_wines_21936f3a,jars of wines,word
-vo_jesuss_146427aa,Jesuss,word
-vo_jonahs_9eb5527e,Jonahs,word
 vo_light_e29d1e2f,light,word
 vo_lights_1956cad4,lights,word
 vo_lion_f2dead7f,lion,word
@@ -411,9 +400,8 @@ vo_moon_f184ae40,moon,word
 vo_moons_66de3a49,moons,word
 vo_neighbor_32319b2b,neighbor,word
 vo_neighbors_5c178b88,neighbors,word
-vo_noahs_033fb028,Noahs,word
 vo_paintbrush_b9f6a871,paintbrush,word
-vo_paintbrushs_c14a7b26,paintbrushs,word
+vo_paintbrushes_ad6bcc9d,paintbrushes,word
 vo_rainbow_2b6ce2a9,rainbow,word
 vo_rainbows_36691d2e,rainbows,word
 vo_saw_d71c946a,saw,word
@@ -434,7 +422,6 @@ vo_slings_e24a267f,slings,word
 vo_smooth_stone_08d3fe62,smooth stone,word
 vo_smooth_stones_f6b8f4c3,smooth stones,word
 vo_soil_0a6a3b02,soil,word
-vo_soils_d63b92e3,soils,word
 vo_songbook_6c66ce79,songbook,word
 vo_songbooks_afd659be,songbooks,word
 vo_speaker_6849a642,speaker,word
@@ -460,7 +447,6 @@ vo_watering_cans_28de74eb,watering cans,word
 vo_window_a172b7dd,window,word
 vo_windows_d59726ea,windows,word
 vo_wood_84b4e968,wood,word
-vo_woods_03caf581,woods,word
 vo_world_37a3e893,world,word
 vo_worlds_770798a0,worlds,word
 vo_blue_82fbf5cd,Blue,color

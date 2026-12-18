@@ -26,6 +26,8 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: Little Bible Helpers
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationLandscapeLeft
@@ -35,5 +37,9 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.travisolson.littlebiblehelpers
+        # App Store version the public sees (1.0, 1.0.1, 1.1).
+        MARKETING_VERSION: "1.0"
+        # Build number: must go up by one for EVERY upload to TestFlight.
+        CURRENT_PROJECT_VERSION: "1"
         INFOPLIST_KEY_CFBundleDisplayName: Little Bible Helpers
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
